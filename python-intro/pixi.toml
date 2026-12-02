@@ -1,0 +1,29 @@
+[workspace]
+name = "python-intro"
+description = "Environment for the introductory Python notebooks (bionetslab/compbiol)"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[dependencies]
+python = "3.12.*"
+jupyterlab = ">=4"
+ipykernel = "*"
+numpy = "*"
+pandas = "*"
+scipy = "*"
+matplotlib = "*"
+seaborn = "*"
+pydantic = ">=2"
+pytest = "*"
+
+# The notebooks expect a Jupyter kernel named "python-intro". This registers
+# that kernel inside the pixi environment itself, so nothing is written to
+# the user's global Jupyter config. Runs automatically before `notebook`.
+[tasks.kernel]
+cmd = "python -m ipykernel install --sys-prefix --name python-intro --display-name python-intro"
+
+# Start JupyterLab in this folder:  pixi run notebook
+[tasks.notebook]
+cmd = "jupyter lab"
+depends-on = ["kernel"]
+

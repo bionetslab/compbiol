@@ -4,32 +4,29 @@ This folder contains introductory Python notebooks.
 
 If you are completely new to Python, follow the steps below exactly.
 
-## 1) Install Conda (one-time setup)
+## 1) Install pixi (one-time setup)
 
-You need a package manager called **Conda**.
+You need a package manager called [**pixi**](https://pixi.sh). It installs Python and all libraries needed by the notebooks. We also use pixi in the later parts of the course.
 
-Recommended: install **Miniforge** (lightweight Conda):
-- https://github.com/conda-forge/miniforge
-
-After installation, open a new terminal and check:
+macOS / Linux:
 
 ```bash
-conda --version
+curl -fsSL https://pixi.sh/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm -useb https://pixi.sh/install.ps1 | iex"
+```
+
+After installation, open a **new** terminal and check:
+
+```bash
+pixi --version
 ```
 
 If you see a version number, you are ready.
-
-Optional (faster): install **Mamba** after creating your Conda setup:
-
-```bash
-conda install -n base -c conda-forge mamba
-```
-
-Then check:
-
-```bash
-mamba --version
-```
 
 ## 2) Clone the repository from GitHub
 
@@ -50,43 +47,17 @@ cd compbiol
 cd python-intro
 ```
 
-## 4) Create the teaching environment
+## 4) Install the environment and launch JupyterLab
 
-Run this command once:
-
-```bash
-conda env create -f environment.yml
-```
-
-If you installed Mamba, you can use this faster equivalent command:
+Run:
 
 ```bash
-mamba env create -f environment.yml
+pixi run notebook
 ```
 
-This installs Python and all libraries needed by the notebooks.
+The first time, this downloads and installs Python and all libraries (this takes a few minutes). After that, JupyterLab starts and a browser tab should open automatically.
 
-## 5) Activate the environment
-
-Activate it every time you start working:
-
-```bash
-conda activate python-intro
-```
-
-Your terminal prompt should now show `(python-intro)`.
-
-Note: activation is the same for Conda and Mamba.
-
-## 6) Launch JupyterLab
-
-Start JupyterLab from inside `python-intro`:
-
-```bash
-jupyter lab
-```
-
-A browser tab should open automatically.
+There is no separate "activate" step: `pixi run` always uses the environment that belongs to this folder (it lives in a hidden `.pixi` folder here).
 
 Then open notebooks in this order:
 1. `1_first_steps.ipynb`
@@ -96,49 +67,44 @@ Then open notebooks in this order:
 5. `5_reproducible_Python.ipynb`
 6. `project_tcga_brca.ipynb`
 
-## 7) Run cells
+## 5) Run cells
 
 Inside each notebook:
 - Click the first code cell.
 - Press **Shift+Enter** to run it.
 - Continue cell-by-cell from top to bottom.
 
-## 8) Next session: start again quickly
+## 6) Next session: start again quickly
 
 From the repository root:
 
 ```bash
 cd python-intro
-conda activate python-intro
-jupyter lab
+pixi run notebook
 ```
 
 ## Troubleshooting
 
-### `conda: command not found`
-- Close and reopen terminal after installing Miniforge.
+### `pixi: command not found`
+- Close and reopen the terminal after installing pixi.
 - If needed, restart your computer once so shell settings are refreshed.
 
-### `mamba: command not found`
-Install Mamba into base environment:
+### Run other commands in the environment
+Put `pixi run` in front of the command, for example:
 
 ```bash
-conda install -n base -c conda-forge mamba
+pixi run python --version
+pixi run pytest
 ```
 
-### Environment already exists
-If you changed `environment.yml`, recreate environment:
+Or open a shell inside the environment with `pixi shell` (leave it again with `exit`).
+
+### Start over with a fresh environment
+From inside `python-intro`, remove the installed environment and reinstall it:
 
 ```bash
-conda env remove -n python-intro
-conda env create -f environment.yml
-```
-
-Mamba equivalent for recreate:
-
-```bash
-mamba env remove -n python-intro
-mamba env create -f environment.yml
+pixi clean
+pixi run notebook
 ```
 
 ### Kernel is not the right one

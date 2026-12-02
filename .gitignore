@@ -371,6 +371,9 @@ htseq/2-intro-to-differential-expression/output/
 htseq/2-intro-to-differential-expression/nfcore_run/results/
 htseq/2-intro-to-differential-expression/.pixi/
 
+## python-intro pixi environment
+python-intro/.pixi/
+
 # IPython
 profile_default/
 ipython_config.py
