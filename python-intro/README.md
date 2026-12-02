@@ -20,13 +20,34 @@ Windows (PowerShell):
 powershell -ExecutionPolicy Bypass -c "irm -useb https://pixi.sh/install.ps1 | iex"
 ```
 
-After installation, open a **new** terminal and check:
+### Make the `pixi` command available
+
+The installer puts `pixi` into a folder called `.pixi/bin` in your home folder and adds that folder to your `PATH` (the list of places where the terminal looks for commands). This change only applies to terminals opened **after** the installation. So either:
+
+- **close the terminal and open a new one** (works on all systems), or
+- reload your shell settings in the current terminal:
+
+  macOS (default shell is zsh):
+
+  ```bash
+  source ~/.zshrc
+  ```
+
+  Linux (default shell is bash):
+
+  ```bash
+  source ~/.bashrc
+  ```
+
+  On Windows, there is no reload command: open a new PowerShell window.
+
+Then check:
 
 ```bash
 pixi --version
 ```
 
-If you see a version number, you are ready.
+If you see a version number, you are ready. If you get `pixi: command not found`, see [Troubleshooting](#pixi-command-not-found).
 
 ## 2) Clone the repository from GitHub
 
@@ -86,8 +107,42 @@ pixi run notebook
 ## Troubleshooting
 
 ### `pixi: command not found`
-- Close and reopen the terminal after installing pixi.
-- If needed, restart your computer once so shell settings are refreshed.
+First close the terminal and open a new one. If `pixi` is still not found, add its folder to your `PATH` yourself.
+
+Find out which shell you use (macOS/Linux):
+
+```bash
+echo $SHELL
+```
+
+If this ends in `zsh` (macOS default):
+
+```bash
+echo 'export PATH="$HOME/.pixi/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+If this ends in `bash` on Linux:
+
+```bash
+echo 'export PATH="$HOME/.pixi/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+If this ends in `bash` on macOS (the Terminal app reads `~/.bash_profile`, not `~/.bashrc`):
+
+```bash
+echo 'export PATH="$HOME/.pixi/bin:$PATH"' >> ~/.bash_profile
+source ~/.bash_profile
+```
+
+Windows:
+1. Open the Start menu and search for **"Edit environment variables for your account"**.
+2. Select the variable **Path** and click **Edit**.
+3. Click **New**, enter `%USERPROFILE%\.pixi\bin`, and confirm all windows with **OK**.
+4. Open a new PowerShell window.
+
+Then check again with `pixi --version`.
 
 ### Run other commands in the environment
 Put `pixi run` in front of the command, for example:
