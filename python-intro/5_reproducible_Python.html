@@ -219,37 +219,42 @@ David B. Blumenthal, Anne Hartebrodt, Anna Möller
 <section id="defining-a-reproducible-environment" class="slide level2">
 <h2>Defining a reproducible environment</h2>
 <ul>
-<li>Instead of manually installing packages, we define them in a file called <code>environment.yml</code>.</li>
-<li>This is the <strong>recipe</strong> for your environment, which you can manage with <strong>conda</strong> or <strong>mamba</strong>.</li>
-<li><strong>Conda</strong> is a package manager <em>and</em> an environment manager.</li>
-<li><strong>Mamba</strong> is a reimplementation of Conda in C++; it does the exact same thing, just much faster.</li>
+<li>Instead of manually installing packages, we define them in a file called <code>pixi.toml</code>.</li>
+<li>This is the <strong>recipe</strong> for your environment, which we manage with <strong>pixi</strong>.</li>
+<li><strong>pixi</strong> is a package manager <em>and</em> an environment manager. It installs packages from <strong>conda-forge</strong> (like Conda and Mamba do), but is much faster.</li>
+<li>Every project folder gets its <strong>own</strong> environment (in a hidden <code>.pixi/</code> folder), so different projects cannot interfere with each other.</li>
+<li>pixi automatically writes a <strong>lock file</strong> <code>pixi.lock</code> with the exact version of every package, so everybody who uses your project gets exactly the same environment.</li>
 </ul>
 <h3 id="why-not-just-pip-install">Why not just <code>pip install</code>?</h3>
 <p><code>pip</code> installs Python packages globally or locally, but it doesn’t handle <strong>system-level dependencies</strong>.</p>
 </section>
-<section id="the-content-of-the-environment.yml-file" class="slide level2">
-<h2>The content of the environment.yml file</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource yml number-lines code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href=""></a><span class="fu">name</span><span class="kw">:</span><span class="at"> risk_analysis_env</span></span>
-<span id="cb1-2"><a href=""></a><span class="fu">channels</span><span class="kw">:</span></span>
-<span id="cb1-3"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> conda-forge</span></span>
-<span id="cb1-4"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> defaults</span></span>
-<span id="cb1-5"><a href=""></a><span class="fu">dependencies</span><span class="kw">:</span></span>
-<span id="cb1-6"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> python=3.10</span></span>
-<span id="cb1-7"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> pandas=2.1.0</span></span>
-<span id="cb1-8"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> pydantic=2.4.0</span></span>
-<span id="cb1-9"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> pip</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="the-content-of-the-pixi.toml-file" class="slide level2">
+<h2>The content of the pixi.toml file</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource toml number-lines code-with-copy"><code class="sourceCode toml"><span id="cb1-1"><a href=""></a><span class="kw">[workspace]</span></span>
+<span id="cb1-2"><a href=""></a><span class="dt">name</span> <span class="op">=</span> <span class="st">"risk_analysis"</span></span>
+<span id="cb1-3"><a href=""></a><span class="dt">channels</span> <span class="op">=</span> <span class="op">[</span><span class="st">"conda-forge"</span><span class="op">]</span></span>
+<span id="cb1-4"><a href=""></a><span class="dt">platforms</span> <span class="op">=</span> <span class="op">[</span><span class="st">"linux-64"</span><span class="op">,</span> <span class="st">"osx-64"</span><span class="op">,</span> <span class="st">"osx-arm64"</span><span class="op">,</span> <span class="st">"win-64"</span><span class="op">]</span></span>
+<span id="cb1-5"><a href=""></a></span>
+<span id="cb1-6"><a href=""></a><span class="kw">[dependencies]</span></span>
+<span id="cb1-7"><a href=""></a><span class="dt">python</span> <span class="op">=</span> <span class="st">"3.12.*"</span></span>
+<span id="cb1-8"><a href=""></a><span class="dt">pandas</span> <span class="op">=</span> <span class="st">"&gt;=3.1,&lt;4"</span></span>
+<span id="cb1-9"><a href=""></a><span class="dt">pydantic</span> <span class="op">=</span> <span class="st">"&gt;=2.14,&lt;3"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><code>name</code>: name of the environment</li>
-<li><code>channels</code>: channels from where to the dependencies can be optained</li>
-<li><code>dependencies</code>: top-level (not derived) dependencies</li>
+<li><code>name</code>: name of the project</li>
+<li><code>channels</code>: channels from where the dependencies can be obtained</li>
+<li><code>platforms</code>: operating systems the environment should work on</li>
+<li><code>[dependencies]</code>: top-level (not derived) dependencies and their allowed versions</li>
+<li><code>pixi.lock</code> is generated automatically from <code>pixi.toml</code>: never edit it by hand, but commit it to Git together with <code>pixi.toml</code>.</li>
 </ul>
 </section>
 <section id="managing-the-environment" class="slide level2">
 <h2>Managing the environment</h2>
 <ul>
-<li><strong>Create:</strong> <code>bash     mamba env create -f environment.yml</code></li>
-<li><strong>Activate:</strong> <code>bash     mamba activate risk_analysis_env</code></li>
-<li><strong>Update (if you edit the yaml):</strong> <code>bash     mamba env update -f environment.yml --prune</code></li>
+<li><strong>Create</strong> a new project (writes <code>pixi.toml</code>): <code>bash     pixi init risk_analysis</code></li>
+<li><strong>Add</strong> dependencies (updates <code>pixi.toml</code> and <code>pixi.lock</code> and installs the packages): <code>bash     pixi add python=3.12 pandas pydantic</code></li>
+<li><strong>Install</strong> the environment of an existing project (e.g., after <code>git clone</code>): <code>bash     pixi install</code></li>
+<li><strong>Run</strong> a command inside the environment (no activation needed): <code>bash     pixi run python risk_analyzer.py data/patients.csv</code> Or open a shell inside the environment with <code>pixi shell</code> (leave it with <code>exit</code>).</li>
+<li><strong>Update</strong> packages to the newest versions allowed by <code>pixi.toml</code>: <code>bash     pixi update</code></li>
 </ul>
 </section></section>
 <section>
@@ -598,16 +603,17 @@ age
 <li>This is the modern standard for Python packaging.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb15-1"><a href=""></a>my_project/</span>
-<span id="cb15-2"><a href=""></a>├── environment.yml      # The Mamba/Conda spec</span>
-<span id="cb15-3"><a href=""></a>├── pyproject.toml       # Build tools &amp; metadata</span>
-<span id="cb15-4"><a href=""></a>├── README.md            # Documentation</span>
-<span id="cb15-5"><a href=""></a>├── src/                 # Source code lives here</span>
-<span id="cb15-6"><a href=""></a>│   └── risk_pkg/        # The actual package name</span>
-<span id="cb15-7"><a href=""></a>│       ├── __init__.py  # Marks directory as package</span>
-<span id="cb15-8"><a href=""></a>│       ├── analysis.py  # Logic</span>
-<span id="cb15-9"><a href=""></a>│       └── cli.py       # Argparse entry point</span>
-<span id="cb15-10"><a href=""></a>└── tests/               # Pytest files</span>
-<span id="cb15-11"><a href=""></a>    └── test_analysis.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb15-2"><a href=""></a>├── pixi.toml            # The pixi environment spec</span>
+<span id="cb15-3"><a href=""></a>├── pixi.lock            # Exact package versions (generated by pixi)</span>
+<span id="cb15-4"><a href=""></a>├── pyproject.toml       # Build tools &amp; metadata</span>
+<span id="cb15-5"><a href=""></a>├── README.md            # Documentation</span>
+<span id="cb15-6"><a href=""></a>├── src/                 # Source code lives here</span>
+<span id="cb15-7"><a href=""></a>│   └── risk_pkg/        # The actual package name</span>
+<span id="cb15-8"><a href=""></a>│       ├── __init__.py  # Marks directory as package</span>
+<span id="cb15-9"><a href=""></a>│       ├── analysis.py  # Logic</span>
+<span id="cb15-10"><a href=""></a>│       └── cli.py       # Argparse entry point</span>
+<span id="cb15-11"><a href=""></a>└── tests/               # Pytest files</span>
+<span id="cb15-12"><a href=""></a>    └── test_analysis.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="why-__init__.py" class="slide level2">
 <h2>Why <code>__init__.py</code>?</h2>
@@ -634,7 +640,7 @@ age
 <h3 id="the-standard-must-haves">The standard “must-haves”</h3>
 <ul>
 <li><strong>Project title &amp; description:</strong> What does this do and why?</li>
-<li><strong>Installation:</strong> How do I set up the Mamba environment?</li>
+<li><strong>Installation:</strong> How do I set up the pixi environment?</li>
 <li><strong>Usage:</strong> Show me the exact command to run the script.</li>
 <li><strong>Testing:</strong> How do I verify it’s working?</li>
 <li><strong>License:</strong> Can I actually use this?</li>
@@ -642,7 +648,7 @@ age
 </section></section>
 <section>
 <section id="automated-testing-with-pytest" class="title-slide slide level1 center" data-number="5">
-<h1><span class="header-section-number">5</span> 5. Automated testing with Pytest</h1>
+<h1><span class="header-section-number">5</span> Automated testing with Pytest</h1>
 
 </section>
 <section id="why-pytest" class="slide level2">
@@ -730,7 +736,8 @@ age
 <li>Once your tests are written, you execute them from the <strong>root</strong> of your project directory using the terminal.</li>
 </ul>
 <h3 id="basic-command">Basic command</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href=""></a><span class="ex">pytest</span> tests/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href=""></a><span class="ex">pixi</span> run pytest tests/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Or add a task to <code>pixi.toml</code> (see next slide) and simply run <code>pixi run test</code>.</p>
 <h3 id="advanced-flags">Advanced flags</h3>
 <ul>
 <li><code>-v</code> (verbose): Shows the name of every test being run.</li>
@@ -738,30 +745,35 @@ age
 <li><code>--cov</code> (coverage): If the pytest-cov plugin is installed, it shows you which lines of your code are not yet tested.</li>
 </ul>
 </section>
-<section id="updated-environment.yml" class="slide level2">
-<h2>Updated <code>environment.yml</code></h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource yml number-lines code-with-copy"><code class="sourceCode yaml"><span id="cb23-1"><a href=""></a><span class="fu">name</span><span class="kw">:</span><span class="at"> risk_analysis_env</span></span>
-<span id="cb23-2"><a href=""></a><span class="fu">channels</span><span class="kw">:</span></span>
-<span id="cb23-3"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> conda-forge</span></span>
-<span id="cb23-4"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> defaults</span></span>
-<span id="cb23-5"><a href=""></a><span class="fu">dependencies</span><span class="kw">:</span></span>
-<span id="cb23-6"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> python=3.10</span></span>
-<span id="cb23-7"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> pandas=2.1.0</span></span>
-<span id="cb23-8"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> pydantic=2.4.0</span></span>
-<span id="cb23-9"><a href=""></a><span class="co">  # Testing suite</span></span>
-<span id="cb23-10"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> pytest</span></span>
-<span id="cb23-11"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> pytest-cov</span></span>
-<span id="cb23-12"><a href=""></a><span class="at">  </span><span class="kw">-</span><span class="at"> pip</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="updated-pixi.toml" class="slide level2">
+<h2>Updated <code>pixi.toml</code></h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href=""></a><span class="ex">pixi</span> add pytest pytest-cov</span>
+<span id="cb23-2"><a href=""></a><span class="ex">pixi</span> task add test <span class="st">"pytest tests/"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode numberSource toml number-lines code-with-copy"><code class="sourceCode toml"><span id="cb24-1"><a href=""></a><span class="kw">[workspace]</span></span>
+<span id="cb24-2"><a href=""></a><span class="dt">name</span> <span class="op">=</span> <span class="st">"risk_analysis"</span></span>
+<span id="cb24-3"><a href=""></a><span class="dt">channels</span> <span class="op">=</span> <span class="op">[</span><span class="st">"conda-forge"</span><span class="op">]</span></span>
+<span id="cb24-4"><a href=""></a><span class="dt">platforms</span> <span class="op">=</span> <span class="op">[</span><span class="st">"linux-64"</span><span class="op">,</span> <span class="st">"osx-64"</span><span class="op">,</span> <span class="st">"osx-arm64"</span><span class="op">,</span> <span class="st">"win-64"</span><span class="op">]</span></span>
+<span id="cb24-5"><a href=""></a></span>
+<span id="cb24-6"><a href=""></a><span class="kw">[tasks]</span></span>
+<span id="cb24-7"><a href=""></a><span class="dt">test</span> <span class="op">=</span> <span class="st">"pytest tests/"</span></span>
+<span id="cb24-8"><a href=""></a></span>
+<span id="cb24-9"><a href=""></a><span class="kw">[dependencies]</span></span>
+<span id="cb24-10"><a href=""></a><span class="dt">python</span> <span class="op">=</span> <span class="st">"3.12.*"</span></span>
+<span id="cb24-11"><a href=""></a><span class="dt">pandas</span> <span class="op">=</span> <span class="st">"&gt;=3.1,&lt;4"</span></span>
+<span id="cb24-12"><a href=""></a><span class="dt">pydantic</span> <span class="op">=</span> <span class="st">"&gt;=2.14,&lt;3"</span></span>
+<span id="cb24-13"><a href=""></a><span class="co"># Testing suite</span></span>
+<span id="cb24-14"><a href=""></a><span class="dt">pytest</span> <span class="op">=</span> <span class="st">"&gt;=9.2,&lt;10"</span></span>
+<span id="cb24-15"><a href=""></a><span class="dt">pytest-cov</span> <span class="op">=</span> <span class="st">"&gt;=7.1,&lt;8"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section></section>
 <section>
-<section id="summary-and-exercise" class="title-slide slide level1 center" data-number="6">
-<h1><span class="header-section-number">6</span> 5. Summary and exercise</h1>
+<section id="summary-and-exercises" class="title-slide slide level1 center" data-number="6">
+<h1><span class="header-section-number">6</span> Summary and exercises</h1>
 
 </section>
 <section id="summary" class="slide level2 scrollable">
 <h2>Summary</h2>
 <ol type="1">
-<li><strong>Environment:</strong> Always use <code>environment.yml</code> with pinned versions.</li>
+<li><strong>Environment:</strong> Always define your environment in <code>pixi.toml</code> and commit <code>pixi.lock</code> with your code.</li>
 <li><strong>Documentation:</strong> Use Docstrings and Type Hints.</li>
 <li><strong>Validation:</strong> Trust no input—use Pydantic.</li>
 <li><strong>CLI:</strong> Use <code>argparse</code> to parameterize your scripts.</li>
@@ -769,11 +781,12 @@ age
 <li><strong>Tests:</strong> Write unit tests for your source code.</li>
 </ol>
 </section>
-<section id="exercise" class="slide level2">
-<h2>Exercise</h2>
+<section id="exercises" class="slide level2">
+<h2>Exercises</h2>
 <ul>
 <li>Generate a <code>risk_pkg</code> Python package, using the <code>src</code> file structure outlined above.</li>
-<li>Distribute the code from the previous cells into the individual files and run the tests.</li>
+<li>Set up a pixi environment for the package (<code>pixi init</code>, <code>pixi add</code>).</li>
+<li>Distribute the code from the previous cells into the individual files and run the tests with <code>pixi run test</code>.</li>
 <li>Write a README with all the “must-haves” mentioned above.</li>
 </ul>
 
