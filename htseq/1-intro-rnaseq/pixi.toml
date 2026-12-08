@@ -29,7 +29,7 @@ celltypist = ">=1.7.1,<2"
 
 
 [tasks]
-notebook = "jupyter lab assignment.ipynb"
+notebook = "jupyter lab basic_qc_annotation_scaffold.ipynb"
 test = "pytest test_submission.py -v"
 install-kernel = "python -m ipykernel install --user --name pixi_scrna_intro --display-name pixi_scrna_intro"
 uninstall-kernel = "jupyter kernelspec uninstall pixi_scrna_intro"
