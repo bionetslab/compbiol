@@ -1,0 +1,29 @@
+[workspace]
+name = "candy_project"
+channels = ["conda-forge"]
+platforms = ["win-64", "osx-arm64", "linux-64"]
+version = "0.1.0"
+
+# One environment for all notebooks. Start Jupyter with:  pixi run lab
+
+[tasks]
+lab = "jupyter lab"
+
+[dependencies]
+python = "3.12.*"
+jupyterlab = ">=4.4,<5"
+numpy = "*"
+pandas = ">=2.2,<3"
+matplotlib = ">=3.9,<4"
+seaborn = ">=0.13,<0.14"
+scikit-image = ">=0.26,<0.27"
+scikit-learn = ">=1.6,<2"
+napari = ">=0.6,<0.7"
+pyqt = ">=5.15,<6"
+squidpy = ">=1.6,<2"
+# Cellpose runs on PyTorch; installing both from conda-forge keeps them compatible with the rest
+pytorch = "*"
+torchvision = "*"
+
+[pypi-dependencies]
+cellpose = ">=4.0,<5"
