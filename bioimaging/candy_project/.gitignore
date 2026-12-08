@@ -1,0 +1,9 @@
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+
+# original phone photos (large); everything after registration is kept
+data/*/1_original/
+
+# ilastik projects
+*.ilp
