@@ -10,10 +10,11 @@ Every participant photographs 5 sheets of black paper with candies (M&Ms, picoba
 |---|---|---|
 | `01_images_as_arrays` | images as arrays, crop, rotate (marker top left), resize to 1024 × 1024 | own photos |
 | `02_filtering` | grayscale, smoothing, edges | own photos |
+| `02b_adaptive_thresholding` | uneven lighting: global vs. adaptive threshold, local contrast (CLAHE), does Cellpose care? | `aleix_1` |
 | `03_thresholding_watershed` | threshold, clean up, label, watershed | own photos |
 | `04_napari` | napari: on one photo, click ~15 candies by type and correct their outlines | one own photo |
-| `05_cellpose_segmentation` | Cellpose (image size trick), compare with watershed and the corrected mask; **then everyone shares their folder** | own photos |
-| `06_features_classification` | regionprops, k-means, random forest, M&M colors, batch effect (PCA by person) | everyone |
+| `05_cellpose_segmentation` | Cellpose (image size trick), compare with watershed and the corrected mask, remove border candies; **then everyone downloads the class data** | own photos |
+| `06_features_classification` | regionprops, k-means, random forest trained on your own clicks, M&M colors, batch effect (PCA by person) | everyone |
 | `07_spatial_neighborhoods` | AnnData, kNN graph, neighborhood enrichment (squidpy) | everyone |
 
 Shared settings (folder names, image size, paper size) and helper functions are in `candy_tools.py`.
@@ -38,12 +39,12 @@ data/
 
 ## When data is shared
 
-Data is shared through this GitHub repository (`git pull`, `git add data/<name>`, `git commit`, `git push`); the notebooks explain each command. `1_original/` is never pushed, because `.gitignore` excludes it.
+- **After notebook 1:** participants hand in `data/<name>/2_registered/` (their registered photos). `1_original/` is never shared, because `.gitignore` excludes it.
+- **After notebook 5:** participants upload nothing. The instructor has already run Cellpose (224 px, then `clear_border`, as in notebook 5) on everyone's registered photos and packed `2_registered/` and `5_masks_cellpose/` of every person into `candy_class_data.zip`. Participants download it once, unzip it and copy the person folders into their `data/`. The last cell of notebook 5 checks that every folder is complete.
 
-- **After notebook 1:** participants push `data/<name>/2_registered/`.
-- **After notebook 5:** everyone pushes their whole `data/<name>/` folder, then pulls everyone else's. The last cell of notebook 5 checks that every folder is complete.
+Napari clicks (`4_annotations/`) are not shared: in notebook 6 every participant trains the random forest on their own ~15 clicks and applies it to everyone's candies.
 
-Participants therefore need git, a clone of the repository, and push access to it. In notebook 5, Cellpose masks are saved without candies that touch the image border.
+To rebuild the zip, run the segmentation loop of notebook 5 for every person in `everyone()`, then zip `data/<name>/2_registered` and `data/<name>/5_masks_cellpose` for all names.
 
 ## Setup
 
@@ -59,4 +60,4 @@ One environment covers all notebooks. StarDist and ilastik are shown as a demo b
 
 - `PAPER_SIZE_CM` in `candy_tools.py` must match the real paper (last year: 17 cm).
 - `N_COLORS` in notebook 6 = number of M&M colors in the bag.
-- Prepare a reference set of complete person folders, so anyone who falls behind (or whose Cellpose run fails) can continue with notebook 6.
+- After notebook 1: collect everyone's registered photos, build `candy_class_data.zip` and put it on the course page. It also lets anyone who falls behind (or whose Cellpose run fails) continue with notebook 6.

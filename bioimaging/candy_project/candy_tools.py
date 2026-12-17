@@ -33,7 +33,7 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, module="docrep")
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from skimage import io, color, measure, segmentation
+from skimage import io, color, measure, morphology, segmentation, util
 
 # ---------------------------------------------------------------------------
 # Settings used by every notebook
@@ -153,11 +153,15 @@ def show_side_by_side(images, titles=None, cmap="gray", size=5):
     plt.show()
 
 
-def outlines(image, mask):
-    """The photo with the outline of every candy in the mask drawn in yellow."""
+def outlines(image, mask, thickness=2):
+    """The photo with the outline of every candy in the mask drawn in pink."""
     if image.ndim == 2:
         image = color.gray2rgb(image)
-    return segmentation.mark_boundaries(image, mask, color=(1, 1, 0))
+    image = util.img_as_float(image[..., :3]).copy()
+    edges = segmentation.find_boundaries(mask, mode="inner")
+    edges = morphology.dilation(edges, morphology.disk(thickness))
+    image[edges] = (1.0, 0.1, 0.6)
+    return image
 
 
 def colored_mask(mask):
